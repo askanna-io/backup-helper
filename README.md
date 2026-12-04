@@ -213,6 +213,9 @@ This command actually runs the following commands:
 - backup_files
 - remote_upload
 
+Without remote storage (`REMOTE_URL` not set) and with `BACKUP_KEEP_DAYS` set to `NONE`, the procedure skips
+`backup_clean` so it does not remove the only copies of the backups.
+
 The full backup procedure is also the command used for the daily backup.
 
 ### Backup PostgreSQL
