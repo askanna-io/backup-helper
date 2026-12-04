@@ -4,6 +4,7 @@
 
 - Pin the GitHub SSH host keys in the CI instead of trusting `ssh-keyscan`
 - Pin the CI job images to a digest, maintained by Renovate
+- Create the GitLab release with `glab` instead of the deprecated `release-cli`, so double quotes in the tag message no longer break the release job
 
 ## 3.0.3
 
