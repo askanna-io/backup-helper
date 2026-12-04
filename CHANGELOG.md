@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pin the GitHub SSH host keys in the CI instead of trusting `ssh-keyscan`
+
 ## 3.0.3
 
 - Update rclone to v1.75.2
