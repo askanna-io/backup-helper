@@ -8,6 +8,8 @@
 - Create backup files readable for the `app` user only
 - Skip `backup_clean` in `full_backup_procedure` when no remote storage is configured and `BACKUP_KEEP_DAYS` is
   `NONE`, so it no longer removes the only copies of the backups
+- Update rclone to v1.76.0, which includes security fixes
+- Take rclone from the official rclone image pinned to a digest, instead of downloading the release zip
 
 ## 3.0.3
 

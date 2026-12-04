@@ -1,3 +1,5 @@
+FROM docker.io/rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466 AS rclone
+
 FROM docker.io/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 LABEL maintainer="AskAnna"
@@ -11,14 +13,10 @@ ARG SUPERCRONIC_SHA256_AMD64=e618162b8c48b42027460defcfebf68349011c99c65e263a996
 # supercronic-linux-arm64 v0.2.52
 ARG SUPERCRONIC_SHA256_ARM64=24b5a952bd025cb4d49f900b9c68e3d7c525e155296b08457cb9bc6514be2a1d
 
-# renovate: datasource=github-releases depName=rclone/rclone
-ARG RCLONE_VERSION=v1.76.0
-
 RUN apt-get update && apt-get install --no-install-recommends --assume-yes \
         ca-certificates \
         curl \
         gnupg \
-        unzip \
     && . /etc/os-release \
     && echo "deb [signed-by=/usr/share/keyrings/pgdg.gpg] http://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
     && curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /usr/share/keyrings/pgdg.gpg \
@@ -28,17 +26,9 @@ RUN apt-get update && apt-get install --no-install-recommends --assume-yes \
     && curl -fsSL "https://github.com/aptible/supercronic/releases/download/${SUPERCRONIC_VERSION}/supercronic-linux-${TARGETARCH}" -o /usr/local/bin/supercronic \
     && echo "${SUPERCRONIC_SHA256}  /usr/local/bin/supercronic" | sha256sum -c - \
     && chmod +x /usr/local/bin/supercronic \
-    && curl -fsSL "https://github.com/rclone/rclone/releases/download/${RCLONE_VERSION}/rclone-${RCLONE_VERSION}-linux-${TARGETARCH}.zip" -o "/tmp/rclone-${RCLONE_VERSION}-linux-${TARGETARCH}.zip" \
-    && curl -fsSL "https://github.com/rclone/rclone/releases/download/${RCLONE_VERSION}/SHA256SUMS" -o /tmp/SHA256SUMS \
-    && cd /tmp \
-    && grep "rclone-${RCLONE_VERSION}-linux-${TARGETARCH}.zip" SHA256SUMS | sha256sum -c - \
-    && unzip -q "rclone-${RCLONE_VERSION}-linux-${TARGETARCH}.zip" \
-    && install -m 755 "rclone-${RCLONE_VERSION}-linux-${TARGETARCH}/rclone" /usr/local/bin/rclone \
-    && rm -rf "/tmp/rclone-${RCLONE_VERSION}-linux-${TARGETARCH}" "/tmp/rclone-${RCLONE_VERSION}-linux-${TARGETARCH}.zip" /tmp/SHA256SUMS \
     && apt-get remove --assume-yes \
         curl \
         gnupg \
-        unzip \
     && apt-get purge --assume-yes --auto-remove --option APT::AutoRemove::RecommendsImportant=false \
     && rm -rf /var/lib/apt/lists/*
 
@@ -46,6 +36,8 @@ RUN apt-get update && apt-get install --no-install-recommends --assume-yes \
 # not send them (gsutil did the same). Set RCLONE_GCS_BUCKET_POLICY_ONLY=false
 # if you need rclone to set per-object ACLs on a fine-grained-access bucket.
 ENV RCLONE_GCS_BUCKET_POLICY_ONLY=true
+
+COPY --from=rclone /usr/local/bin/rclone /usr/local/bin/rclone
 
 RUN addgroup --gid 1000 app \
     && adduser --uid 1000 --ingroup app --disabled-password --gecos "" --home /home/app app \
