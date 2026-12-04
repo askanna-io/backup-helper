@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Pin the GitHub SSH host keys in the CI instead of trusting `ssh-keyscan`
+- Pin the CI job images to a digest, maintained by Renovate
 
 ## 3.0.3
 

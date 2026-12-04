@@ -27,6 +27,21 @@
         "docker.io/debian"
       ],
       "allowedVersions": "/^trixie/"
+    },
+    {
+      "matchManagers": [
+        "gitlabci"
+      ],
+      "pinDigests": true
+    },
+    {
+      "matchManagers": [
+        "gitlabci"
+      ],
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "groupName": "CI image digests"
     }
   ]
 }

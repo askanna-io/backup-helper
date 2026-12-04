@@ -110,6 +110,7 @@ publish_to_github:
   interruptible: true
   needs: []
   allow_failure: true
+  image: docker.io/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
   rules:
     - if: ($CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "trigger")
       when: never
@@ -149,7 +150,7 @@ publish_to_github:
 
 create_release:
   stage: publish
-  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  image: registry.gitlab.com/gitlab-org/release-cli:v0.24.0@sha256:3f52d526f48e8d10625c722fa6d6423ee82aadeae1b1aa91f07b62551d96dacf
   needs:
     - job: build_image
     - job: verify_image
