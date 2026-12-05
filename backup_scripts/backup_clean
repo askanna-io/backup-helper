@@ -2,6 +2,9 @@
 
 ### Clean backups older than 'x' days
 ###
+### Parameters:
+###     <1> optional reference file; with BACKUP_KEEP_DAYS=NONE only files not newer than it are removed
+###
 ### Usage:
 ###     $ docker-compose -f <environment>.yml (exec |run --rm) backup_helper backup_clean
 
@@ -13,6 +16,15 @@ working_dir="$(dirname "${0}")"
 source "${working_dir}/_sourced/constants.sh"
 source "${working_dir}/_sourced/messages.sh"
 
+reference_file="${1:-}"
+
+find_args=(-type f)
+if [[ "${BACKUP_KEEP_DAYS}" != "NONE" ]]; then
+   find_args+=(-mtime +"${BACKUP_KEEP_DAYS}")
+elif [[ -n "${reference_file}" ]]; then
+   find_args+=(! -newer "${reference_file}")
+fi
+
 if [[ "${BACKUP_KEEP_DAYS}" == "NONE" ]]; then
    message_welcome "Time to remove backup files in directory '${BACKUP_DIR}'."
 else
@@ -23,11 +35,7 @@ message_newline
 tmp_file=$(mktemp -t find.XXXXXX)
 trap 'rm -f "$tmp_file"' EXIT
 
-if [[ "${BACKUP_KEEP_DAYS}" == "NONE" ]]; then
-   find "${BACKUP_DIR}" -type f >> "${tmp_file}"
-else
-   find "${BACKUP_DIR}" -type f -mtime +"${BACKUP_KEEP_DAYS}" >> "${tmp_file}"
-fi
+find "${BACKUP_DIR}" "${find_args[@]}" >> "${tmp_file}"
 count_files=$(wc -l < "${tmp_file}")
 
 if [ "${count_files}" -eq 0 ]; then
@@ -43,11 +51,6 @@ else
    message_newline
    message_info "Removing the above backup files..."
 
-   if [[ "${BACKUP_KEEP_DAYS}" == "NONE" ]]; then
-      find "${BACKUP_DIR}" -type f -exec rm -- '{}' \;
-      message_success "The backup files in directory '${BACKUP_DIR}' are removed."
-   else
-      find "${BACKUP_DIR}" -type f -mtime +"${BACKUP_KEEP_DAYS}" -exec rm -- '{}' \;
-      message_success "The backup files older than ${BACKUP_KEEP_DAYS} days in directory '${BACKUP_DIR}' are removed."
-   fi
+   xargs --delimiter='\n' --no-run-if-empty rm -- < "${tmp_file}"
+   message_success "The above backup files are removed."
 fi

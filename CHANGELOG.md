@@ -6,8 +6,9 @@
 - Pin the CI job images to a digest, maintained by Renovate
 - Create the GitLab release with `glab` instead of the deprecated `release-cli`, so double quotes in the tag message no longer break the release job
 - Create backup files readable for the `app` user only
-- Skip `backup_clean` in `full_backup_procedure` when no remote storage is configured and `BACKUP_KEEP_DAYS` is
-  `NONE`, so it no longer removes the only copies of the backups
+- Run `full_backup_procedure` in the order backup, upload, clean: a remote storage outage no longer stops new
+  backups, and with `BACKUP_KEEP_DAYS` set to `NONE` the backups of the latest run are kept locally
+- Write backups to a temporary file first, so a failed backup no longer leaves a broken file that gets uploaded
 - Update rclone to v1.76.0, which includes security fixes
 - Take rclone from the official rclone image pinned to a digest, instead of downloading the release zip
 

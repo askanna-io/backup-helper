@@ -8,27 +8,38 @@ working_dir="$(dirname "${0}")"
 source "${working_dir}/_sourced/constants.sh"
 source "${working_dir}/_sourced/messages.sh"
 
-trap 'echo -e "\nERROR: Full backup procedure failed at step: ${CURRENT_STEP:-unknown}" >&2; exit 1' ERR
+run_start=$(mktemp -t full_backup.XXXXXX)
+trap 'rm -f "${run_start}"' EXIT
+
+failed_steps=()
+
+run_step() {
+    local step="${1}"
+    shift
+    if ! "$@"; then
+        message_error "Step failed: ${step}"
+        failed_steps+=("${step}")
+    fi
+    message_newline
+}
 
 echo -e "Starting full backup procedure\n"
 
-CURRENT_STEP="upload existing backups to remote storage"
-remote_upload
+run_step "backup PostgreSQL" backup_postgres
+run_step "backup files" backup_files
+run_step "upload backups to remote storage" remote_upload
 
-CURRENT_STEP="clean old backups"
-if [[ -z "${REMOTE_URL}" ]] && [[ "${BACKUP_KEEP_DAYS}" == "NONE" ]]; then
-    message_warning "Skipping backup_clean: no remote storage is configured and 'BACKUP_KEEP_DAYS' is 'NONE', so it would remove the only copies."
+if [[ ${#failed_steps[@]} -gt 0 ]]; then
+    message_warning "Skipping backup_clean because a step failed."
+elif [[ "${BACKUP_KEEP_DAYS}" == "NONE" ]]; then
+    run_step "clean backups from previous runs" backup_clean "${run_start}"
 else
-    backup_clean
+    run_step "clean old backups" backup_clean
 fi
 
-CURRENT_STEP="backup PostgreSQL"
-backup_postgres
+if [[ ${#failed_steps[@]} -gt 0 ]]; then
+    message_error "Full backup procedure failed at: $(IFS=,; echo "${failed_steps[*]}")"
+    exit 1
+fi
 
-CURRENT_STEP="backup files"
-backup_files
-
-CURRENT_STEP="upload new backups to remote storage"
-remote_upload
-
-echo -e "\nFinished full backup procedure"
+echo "Finished full backup procedure"

@@ -46,7 +46,7 @@ Via environment variables you can configure the Backup Helper.
 | -------------------- | -------- | ------------------ | ------------------------------------------------------------ |
 | `BACKUP_DIR`         | No       | `/backups`         | The path where the backups will be saved                     |
 | `BACKUP_FILE_PREFIX` | No       | `backup`           | An optional prefix for the backup filename                   |
-| `BACKUP_KEEP_DAYS`   | No       | `NONE`             | The number of days you want to keep local backup files. The Backup Helper only removes local backup files when you run `backup_clean`.<br>&nbsp;<br>`NONE`: remove all local backups<br>`0`: keep backups that are modified less than 24 hours ago<br>`1`: keep backups that are modified less than 48 hours ago<br>`n`: keep backups that are modified less than `(n + 1) * 24` hours ago |
+| `BACKUP_KEEP_DAYS`   | No       | `NONE`             | The number of days you want to keep local backup files. The Backup Helper only removes local backup files when you run `backup_clean`.<br>&nbsp;<br>`NONE`: remove all local backups; `full_backup_procedure` keeps the backups of its latest run<br>`0`: keep backups that are modified less than 24 hours ago<br>`1`: keep backups that are modified less than 48 hours ago<br>`n`: keep backups that are modified less than `(n + 1) * 24` hours ago |
 | `BACKUP_ZIP_FILES`   | No       | `true`             | `true` / `false`; if set to `true`, file compression with gzip will be applied. To speed up the backup of files, you can set `BACKUP_ZIP_FILES` to `false`. |
 
 ### PostgreSQL configuration
@@ -207,14 +207,13 @@ docker compose run --rm backup_helper full_backup_procedure
 
 This command actually runs the following commands:
 
-- remote_upload
-- backup_clean
 - backup_postgres
 - backup_files
 - remote_upload
+- backup_clean
 
-Without remote storage (`REMOTE_URL` not set) and with `BACKUP_KEEP_DAYS` set to `NONE`, the procedure skips
-`backup_clean` so it does not remove the only copies of the backups.
+If a step fails, the procedure still runs the next steps, except `backup_clean`, and exits with an error. With
+`BACKUP_KEEP_DAYS` set to `NONE`, `backup_clean` only removes the backups from earlier runs.
 
 The full backup procedure is also the command used for the daily backup.
 

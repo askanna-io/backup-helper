@@ -27,7 +27,7 @@ message_welcome "Upload the files from directory '${BACKUP_DIR}' to remote '${RE
 
 files=("${BACKUP_DIR}"/*)
 if [ ${#files[@]} -gt 0 ]; then
-    rclone copy --ignore-existing "${BACKUP_DIR}" "${REMOTE_URL}"
+    rclone copy --ignore-existing --exclude ".*.tmp" "${BACKUP_DIR}" "${REMOTE_URL}"
 
     message_success "The files from directory '${BACKUP_DIR}' have been uploaded to remote '${REMOTE_URL}'."
 else
