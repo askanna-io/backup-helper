@@ -2,20 +2,25 @@
 
 ## Unreleased
 
-- Pin the GitHub SSH host keys in the CI instead of trusting `ssh-keyscan`
-- Pin the CI job images to a digest, maintained by Renovate
-- Create the GitLab release with `glab` instead of the deprecated `release-cli`, so double quotes in the tag message no longer break the release job
-- Create backup files readable for the `app` user only (permissions 600); tools that read the backups from the
-  volume need to run as UID 1000 or root
+## 3.1.0
+
+- Restore PostgreSQL backups into a temporary database and stop on the first SQL error, so a wrong or broken
+  backup no longer drops the database and reports success; `POSTGRES_USER` needs the `CREATEDB` privilege
+- Write backups to a temporary file first, so a failed backup no longer leaves a broken file that gets uploaded
 - Run `full_backup_procedure` in the order backup, upload, clean: a remote storage outage no longer stops new
   backups, and with `BACKUP_KEEP_DAYS` set to `NONE` the backups of the latest run are kept locally
-- Write backups to a temporary file first, so a failed backup no longer leaves a broken file that gets uploaded
-- Restore PostgreSQL backups into a temporary database and stop on the first SQL error, so a wrong or broken
-  backup no longer drops the database and reports success
+- Create backup files readable for the `app` user only (permissions 600); tools that read the backups from the
+  volume need to run as UID 1000 or root
 - Show a clear error when `remote_download` is run without a backup filename
 - Document encrypting the backups on the remote storage with rclone crypt, and verify it in the CI
 - Update rclone to v1.76.0, which includes security fixes
 - Take rclone from the official rclone image pinned to a digest, instead of downloading the release zip
+- Update supercronic to v0.2.52
+- Update Debian base image
+- Create the GitLab release with `glab` instead of the deprecated `release-cli`, so double quotes in the tag
+  message no longer break the release job
+- Pin the CI job images to a digest, maintained by Renovate
+- Pin the GitHub SSH host keys in the CI instead of trusting `ssh-keyscan`
 
 ## 3.0.3
 
