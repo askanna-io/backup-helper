@@ -105,6 +105,36 @@ verify_image:
     - test "$(id -u)" = "1000"
     - test "$(id -g)" = "1000"
 
+verify_crypt:
+  stage: build
+  interruptible: true
+  needs:
+    - job: build_image
+  <<: *variables
+  image: $DOCKER_IMAGE
+  variables:
+    BACKUP_DIR: /tmp/backups
+    REMOTE_URL: ":crypt:"
+    RCLONE_CRYPT_REMOTE: /tmp/bucket
+    RCLONE_CRYPT_FILENAME_ENCRYPTION: "off"
+  script:
+    - export RCLONE_CRYPT_PASSWORD="$(rclone obscure verify-password)"
+    - export RCLONE_CRYPT_PASSWORD2="$(rclone obscure verify-salt)"
+    - mkdir -p "$BACKUP_DIR" "$RCLONE_CRYPT_REMOTE"
+    - echo "SELECT 1;" | gzip > "$BACKUP_DIR/backup.sql.gz"
+    - remote_upload
+    - if cmp -s "$BACKUP_DIR/backup.sql.gz" "$RCLONE_CRYPT_REMOTE/backup.sql.gz.bin"; then exit 1; fi
+    - rm "$BACKUP_DIR/backup.sql.gz"
+    - remote_download backup.sql.gz
+    - zcat "$BACKUP_DIR/backup.sql.gz" | grep -q "SELECT 1"
+    - echo "SELECT 1;" | gzip > "$RCLONE_CRYPT_REMOTE/forged.sql.gz.bin"
+    - if remote_download forged.sql.gz; then exit 1; fi
+    - test ! -e "$BACKUP_DIR/forged.sql.gz"
+    - cp "$RCLONE_CRYPT_REMOTE/backup.sql.gz.bin" "$RCLONE_CRYPT_REMOTE/tampered.sql.gz.bin"
+    - printf "\x00" | dd of="$RCLONE_CRYPT_REMOTE/tampered.sql.gz.bin" bs=1 seek=60 conv=notrunc
+    - if remote_download tampered.sql.gz; then exit 1; fi
+    - test ! -e "$BACKUP_DIR/tampered.sql.gz"
+
 publish_to_github:
   stage: publish
   interruptible: true

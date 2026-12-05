@@ -135,6 +135,40 @@ The SFTP password must be obscured with [rclone obscure](https://rclone.org/comm
 docker compose run --rm backup_helper rclone obscure <password>
 ```
 
+#### Encrypted backups
+
+To encrypt the backups on the remote storage, wrap the remote in an [rclone crypt](https://rclone.org/crypt/)
+remote. rclone encrypts each file before the upload and checks it when downloading: a backup that was not made with
+your password, or that was changed on the remote storage, fails to download and is never restored.
+
+```yaml
+env_file:
+  - ./backup-crypt.env
+environment:
+  REMOTE_URL: ":crypt:"
+  RCLONE_CRYPT_REMOTE: ":gcs:my-bucket/backups"
+  RCLONE_CRYPT_FILENAME_ENCRYPTION: "off"
+  RCLONE_GCS_SERVICE_ACCOUNT_FILE: /keys/gcs-key.json
+```
+
+With the password and salt in `backup-crypt.env`, readable for its owner only (`chmod 600`):
+
+```shell
+RCLONE_CRYPT_PASSWORD=<obscured password>
+RCLONE_CRYPT_PASSWORD2=<obscured salt>
+```
+
+Keeping them out of the Compose file means they do not show up when the Compose file is shared, committed or
+printed. Anyone who can run `docker inspect` on the container still sees them, as with any environment variable.
+
+Generate a long random password and salt, and obscure both with `rclone obscure` (see [SFTP](#sftp)). With
+`RCLONE_CRYPT_FILENAME_ENCRYPTION` set to `off`, the file names stay readable and get a `.bin` suffix on the remote
+storage.
+
+Store the password and salt outside the server as well, for example in a password manager. Without them, the
+backups cannot be restored. Use a new path for the encrypted backups: backups uploaded before you enabled
+encryption stay unencrypted and are not visible through the crypt remote.
+
 ### Deprecated: Google Cloud Storage configuration
 
 The following environment variables are deprecated since version 3.0. They keep working: when set, they are

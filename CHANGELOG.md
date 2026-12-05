@@ -12,6 +12,7 @@
 - Write backups to a temporary file first, so a failed backup no longer leaves a broken file that gets uploaded
 - Restore PostgreSQL backups into a temporary database and stop on the first SQL error, so a wrong or broken
   backup no longer drops the database and reports success
+- Document encrypting the backups on the remote storage with rclone crypt, and verify it in the CI
 - Update rclone to v1.76.0, which includes security fixes
 - Take rclone from the official rclone image pinned to a digest, instead of downloading the release zip
 
