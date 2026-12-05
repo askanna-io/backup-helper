@@ -36,9 +36,9 @@ build_image:
   stage: build
   interruptible: true
   <<: *variables
-  image: docker:29-cli
+  image: docker:29-cli@sha256:4e60c31615e83523afbb59773b25d055c0da9edcd5f80a4c6a6eebad49de1a25
   services:
-    - docker:29-dind
+    - docker:29-dind@sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679
   variables:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
@@ -171,7 +171,7 @@ create_release:
 renovate:
   stage: maintenance
   needs: []
-  image: renovate/renovate:45.3
+  image: renovate/renovate:45.3@sha256:3ea48c36d81b51ed1f63322f700b74047d5197e2b863b349122ddec4e48b5652
   variables:
     RENOVATE_PLATFORM: gitlab
     RENOVATE_ENDPOINT: ${CI_API_V4_URL}
