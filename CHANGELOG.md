@@ -10,6 +10,8 @@
 - Run `full_backup_procedure` in the order backup, upload, clean: a remote storage outage no longer stops new
   backups, and with `BACKUP_KEEP_DAYS` set to `NONE` the backups of the latest run are kept locally
 - Write backups to a temporary file first, so a failed backup no longer leaves a broken file that gets uploaded
+- Restore PostgreSQL backups into a temporary database and stop on the first SQL error, so a wrong or broken
+  backup no longer drops the database and reports success
 - Update rclone to v1.76.0, which includes security fixes
 - Take rclone from the official rclone image pinned to a digest, instead of downloading the release zip
 

@@ -251,6 +251,9 @@ docker compose run --rm backup_helper backup_ls
 docker compose run --rm backup_helper restore_postgres <backup file>
 ```
 
+The backup is first restored into a temporary database. Only when that succeeds, the existing database is replaced.
+The user in `POSTGRES_USER` needs the `CREATEDB` privilege, and no other service may be connected to the database.
+
 ### Restore files
 
 ```shell

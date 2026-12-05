@@ -35,6 +35,16 @@ if [[ ! -f "${backup_file_path}" ]]; then
     exit 1
 fi
 
+if [[ "${backup_filename}" != *.sql.gz ]]; then
+    message_error "'${backup_filename}' is not a PostgreSQL backup. Expected a '.sql.gz' file made by 'backup_postgres'."
+    exit 1
+fi
+
+if ! gzip --test "${backup_file_path}" 2>/dev/null; then
+    message_error "The backup '${backup_filename}' is not a valid gzip file. The database has not been changed."
+    exit 1
+fi
+
 if [[ "${POSTGRES_USER}" == "postgres" ]]; then
     message_error "Restoring as 'postgres' user is not supported. Assign 'POSTGRES_USER' env with another one and try again."
     exit 1
@@ -46,15 +56,30 @@ export PGHOST="${POSTGRES_HOST}"
 export PGPORT="${POSTGRES_PORT}"
 export PGUSER="${POSTGRES_USER}"
 export PGPASSWORD="${POSTGRES_PASSWORD}"
-export PGDATABASE="${POSTGRES_DB}"
+unset PGDATABASE
 
-message_info "Dropping the database..."
-dropdb "${PGDATABASE}"
+restore_db="${POSTGRES_DB}_restore_$(date +'%Y%m%d%H%M%S')"
 
-message_info "Creating a new database..."
-createdb --owner="${POSTGRES_USER}"
+message_info "Creating the temporary database '${restore_db}'..."
+createdb --owner="${POSTGRES_USER}" "${restore_db}"
 
-message_info "Applying the backup to the new database..."
-gunzip -c "${backup_file_path}" | psql "${POSTGRES_DB}"
+message_info "Applying the backup to the temporary database..."
+if ! gunzip -c "${backup_file_path}" | psql --no-psqlrc --quiet --set ON_ERROR_STOP=1 --single-transaction --dbname="${restore_db}"; then
+    dropdb "${restore_db}"
+    message_error "Applying the backup failed. The '${POSTGRES_DB}' database has not been changed."
+    exit 1
+fi
+
+message_info "Replacing the '${POSTGRES_DB}' database..."
+if ! dropdb --if-exists "${POSTGRES_DB}"; then
+    dropdb "${restore_db}"
+    message_error "Could not drop the '${POSTGRES_DB}' database, for example because it is in use. Stop the services that use it and try again. The database has not been changed."
+    exit 1
+fi
+if ! psql --no-psqlrc --quiet --set ON_ERROR_STOP=1 --dbname=postgres --set restore_db="${restore_db}" --set target_db="${POSTGRES_DB}" \
+    <<< 'ALTER DATABASE :"restore_db" RENAME TO :"target_db";'; then
+    message_error "The backup is restored in the database '${restore_db}', but renaming it to '${POSTGRES_DB}' failed. Rename it manually."
+    exit 1
+fi
 
 message_success "The '${POSTGRES_DB}' database has been restored from the '${backup_filename}' backup."
