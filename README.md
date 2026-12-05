@@ -152,6 +152,14 @@ The container runs as a non-root `app` user with UID 1000 and GID 1000. If you s
 Helper and other containers (e.g. a Django application), make sure those containers use the same UID/GID so that
 file permissions are consistent.
 
+Backup files are created with permissions 600, so only the `app` user (UID 1000) and root can read them. Tools that
+read the backups directly from the volume or a bind mount need to run as UID 1000 or root. Backups made before
+version 3.1.0 keep their old permissions; to restrict those as well, run once:
+
+```shell
+docker compose run --rm backup_helper sh -c 'find "${BACKUP_DIR:-/backups}" -type f -exec chmod 600 {} +'
+```
+
 Key files that you mount into the container (e.g. a GCS service account key file) must be readable by the
 `app` user. When mounting a key file as a bind mount, set the group to GID 1000 and permissions to 640 on the
 host:

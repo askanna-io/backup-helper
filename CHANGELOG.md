@@ -5,7 +5,8 @@
 - Pin the GitHub SSH host keys in the CI instead of trusting `ssh-keyscan`
 - Pin the CI job images to a digest, maintained by Renovate
 - Create the GitLab release with `glab` instead of the deprecated `release-cli`, so double quotes in the tag message no longer break the release job
-- Create backup files readable for the `app` user only
+- Create backup files readable for the `app` user only (permissions 600); tools that read the backups from the
+  volume need to run as UID 1000 or root
 - Run `full_backup_procedure` in the order backup, upload, clean: a remote storage outage no longer stops new
   backups, and with `BACKUP_KEEP_DAYS` set to `NONE` the backups of the latest run are kept locally
 - Write backups to a temporary file first, so a failed backup no longer leaves a broken file that gets uploaded
