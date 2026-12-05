@@ -35,8 +35,8 @@ message_newline
 tmp_file=$(mktemp -t find.XXXXXX)
 trap 'rm -f "$tmp_file"' EXIT
 
-find "${BACKUP_DIR}" "${find_args[@]}" >> "${tmp_file}"
-count_files=$(wc -l < "${tmp_file}")
+find "${BACKUP_DIR}" "${find_args[@]}" -print0 > "${tmp_file}"
+count_files=$(tr -cd '\0' < "${tmp_file}" | wc -c)
 
 if [ "${count_files}" -eq 0 ]; then
    if [[ "${BACKUP_KEEP_DAYS}" == "NONE" ]]; then
@@ -46,11 +46,11 @@ if [ "${count_files}" -eq 0 ]; then
    fi
 else
    message_info "The following backups will be removed:"
-   cat "${tmp_file}"
+   tr '\0' '\n' < "${tmp_file}"
 
    message_newline
    message_info "Removing the above backup files..."
 
-   xargs --delimiter='\n' --no-run-if-empty rm -- < "${tmp_file}"
+   xargs --null --no-run-if-empty rm -- < "${tmp_file}"
    message_success "The above backup files are removed."
 fi
