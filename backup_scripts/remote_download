@@ -26,6 +26,11 @@ if [[ -z "${REMOTE_URL}" ]]; then
     exit 1
 fi
 
+if [[ -z ${1+x} ]]; then
+    message_error "Backup filename is not specified yet it is a required parameter. Make sure you provide one and try again."
+    exit 1
+fi
+
 backup_filename="${1}"
 
 # Prevent path traversal attacks

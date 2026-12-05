@@ -24,7 +24,7 @@ Docker-based tool for PostgreSQL backups and remote storage sync via rclone. Use
 - Multi-arch: linux/amd64 + linux/arm64
 - Build context is project root: `docker buildx build --file docker/Dockerfile .`
 - Supercronic version + SHA256 checksums tracked together by a Renovate custom manager (`github-release-attachments` datasource) in renovate.json
-- rclone version tracked by Renovate via datasource comment in Dockerfile
+- rclone comes from the official `docker.io/rclone/rclone` image (`FROM ... AS rclone`), pinned to a digest and tracked by Renovate
 
 ## CI/CD (GitLab)
 
