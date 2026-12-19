@@ -180,7 +180,7 @@ publish_to_github:
 
 create_release:
   stage: publish
-  image: registry.gitlab.com/gitlab-org/cli:v1.135.0@sha256:66dd4726c935ff501ccb8d2b8aa87c88964fd5196e9b96e476c14f58952c9d2e
+  image: registry.gitlab.com/gitlab-org/cli:v1.140.0@sha256:564fdf43551311f571a7d1b6262d2eeb26c4a6c17c8ae0ce2f5417a8d3bdfa57
   needs:
     - job: build_image
     - job: verify_image
