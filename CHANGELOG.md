@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 3.1.1
+
 - Update rclone to v1.76.1
 - Update Debian base image
 - Update the CI job images (Docker, Debian, glab, Renovate)
