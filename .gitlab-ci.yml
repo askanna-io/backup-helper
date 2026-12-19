@@ -200,7 +200,7 @@ create_release:
 renovate:
   stage: maintenance
   needs: []
-  image: renovate/renovate:45.3@sha256:3ea48c36d81b51ed1f63322f700b74047d5197e2b863b349122ddec4e48b5652
+  image: renovate/renovate:45.43@sha256:56a9f35bddccdc57cd512db4c3e6a3a9f93cf2f875e12228c7bfdba41105c98c
   variables:
     RENOVATE_PLATFORM: gitlab
     RENOVATE_ENDPOINT: ${CI_API_V4_URL}
