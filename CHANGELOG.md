@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Update rclone to v1.76.1
+- Update Debian base image
+- Update the CI job images (Docker, Debian, glab, Renovate)
+
 ## 3.1.0
 
 - Restore PostgreSQL backups into a temporary database and stop on the first SQL error, so a wrong or broken
